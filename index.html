@@ -1,0 +1,1696 @@
+<!doctype html>
+<html lang="ja"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>置きメモ</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #16333a;
+      --muted: #5d7480;
+      --line: rgba(18, 68, 79, .16);
+      --desk: #e9f7f8;
+      --wood: #8bd4dc;
+      --panel: rgba(255,255,255,.68);
+      --shadow: 0 18px 50px rgba(12, 90, 106, .16);
+      --yellow: #fff0b8;
+      --green: #ccefe7;
+      --blue: #c7eff5;
+      --pink: #ffd5d0;
+      --orange: #ffdcbc;
+      --white: #f7feff;
+      --coral-blue: #0e9fac;
+      --coral: #ff7f73;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px) 0 0 / 42px 42px,
+        linear-gradient(rgba(255,255,255,.14) 1px, transparent 1px) 0 0 / 42px 42px,
+        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, .62), transparent 24%),
+        linear-gradient(135deg, #c8f2f5 0%, #eefcfc 42%, #ffd9d3 100%);
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(18px);
+      background: rgba(233, 247, 248, .82);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px clamp(14px, 3vw, 32px);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 42px);
+      line-height: 1;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .inputDock {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      min-width: 180px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 46px;
+      max-height: 130px;
+      resize: vertical;
+      border: 1px solid rgba(36, 33, 29, .18);
+      border-radius: 8px;
+      padding: 11px 12px;
+      color: var(--ink);
+      background: rgba(255,255,255,.72);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.82);
+      outline: none;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      border-color: rgba(44, 105, 139, .48);
+      box-shadow: 0 0 0 3px rgba(77, 154, 193, .18);
+    }
+
+    .primary {
+      min-width: 54px;
+      min-height: 46px;
+      border-radius: 8px;
+      background: var(--coral-blue);
+      color: #fffdf7;
+      font-weight: 800;
+      box-shadow: 0 10px 22px rgba(14, 159, 172, .22);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 clamp(14px, 3vw, 32px) 14px;
+      overflow-x: auto;
+    }
+
+    .segmented, .actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip, .iconButton, .modeBtn {
+      min-height: 36px;
+      border-radius: 8px;
+      border: 1px solid rgba(36, 33, 29, .14);
+      background: rgba(255,255,255,.58);
+      padding: 0 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .modeBtn[aria-pressed="true"] {
+      background: #fffdf7;
+      border-color: rgba(14, 159, 172, .32);
+      box-shadow: 0 8px 24px rgba(74, 54, 30, .12);
+    }
+
+    .iconButton {
+      aspect-ratio: 1;
+      width: 38px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      padding: 12px clamp(14px, 3vw, 32px);
+      overflow-x: auto;
+    }
+
+    .stat {
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 8px;
+      align-items: center;
+      min-width: fit-content;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(36, 33, 29, .12);
+      background: rgba(255,255,255,.46);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .stat strong {
+      color: var(--ink);
+      font-size: 17px;
+    }
+
+    main {
+      padding: 4px clamp(14px, 3vw, 32px) 28px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(280px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .calendarShelf {
+      margin-bottom: 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(36, 33, 29, .12);
+      background: rgba(255,255,255,.42);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .calendarShelfHead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.32);
+    }
+
+    .calendarShelfHead h2 {
+      font-size: 18px;
+    }
+
+    .calendarInlineList {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .calendarEvent {
+      display: grid;
+      gap: 8px;
+      min-height: 96px;
+      border-radius: 8px;
+      border: 1px solid rgba(36,33,29,.12);
+      background: rgba(255,253,247,.62);
+      padding: 10px;
+    }
+
+    .calendarEventTitle {
+      font-weight: 850;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .calendarEventMeta {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .calendarEvent .miniBtn {
+      justify-self: start;
+    }
+
+    .lane {
+      min-height: 58vh;
+      border-radius: 8px;
+      background: rgba(255,255,255,.34);
+      border: 1px solid rgba(36, 33, 29, .12);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .laneHead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 58px;
+      padding: 14px;
+      background:
+        linear-gradient(rgba(255,255,255,.34), rgba(255,255,255,.08)),
+        rgba(255,255,255,.38);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .laneTitle {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .pin {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--coral);
+      box-shadow: inset -2px -2px 2px rgba(0,0,0,.14), 0 2px 3px rgba(0,0,0,.16);
+      flex: 0 0 auto;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .laneCount {
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .dropzone {
+      min-height: calc(58vh - 58px);
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .dropzone[data-layer="outside"] {
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .dropzone.dragOver {
+      outline: 3px solid rgba(47, 111, 90, .25);
+      outline-offset: -7px;
+      background: rgba(255,255,255,.32);
+    }
+
+    .note {
+      position: relative;
+      border-radius: 4px;
+      padding: 13px 12px 12px;
+      min-height: 92px;
+      border: 1px solid rgba(36, 33, 29, .08);
+      box-shadow: 0 10px 18px rgba(57, 44, 24, .14);
+      cursor: grab;
+    }
+
+    .note:active { cursor: grabbing; }
+
+    .note::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(100deg, rgba(255,255,255,.34), transparent 38%),
+        repeating-linear-gradient(0deg, transparent 0 21px, rgba(36,33,29,.045) 22px);
+      mix-blend-mode: multiply;
+      border-radius: inherit;
+    }
+
+    .note.important {
+      border-color: rgba(210, 44, 54, .48);
+      box-shadow: 0 12px 24px rgba(210, 44, 54, .18);
+    }
+
+    .note.important::after {
+      content: "!";
+      position: absolute;
+      top: -9px;
+      left: -8px;
+      width: 25px;
+      height: 25px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #d72f3f;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 950;
+      box-shadow: 0 6px 12px rgba(215, 47, 63, .28);
+      z-index: 2;
+    }
+
+    .note[data-kind="action"] { background: var(--yellow); }
+    .note[data-kind="waiting"] { background: var(--blue); }
+    .note[data-kind="idea"] { background: var(--green); }
+    .note.important[data-kind] { background: #ffd7d2; }
+
+    .note.deadline-overdue {
+      border-color: rgba(190, 28, 40, .58);
+    }
+
+    .note.deadline-today {
+      border-color: rgba(230, 94, 35, .58);
+    }
+
+    .note[data-layer="outside"] {
+      min-height: 112px;
+      padding: 12px;
+      box-shadow: 0 7px 12px rgba(57, 44, 24, .11);
+    }
+
+    .note[data-layer="outside"] .noteText {
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 760;
+    }
+
+    .note[data-layer="outside"] .noteMeta {
+      margin-top: 8px;
+      font-size: 10px;
+    }
+
+    .note[data-layer="outside"] .tiny {
+      width: 23px;
+      height: 23px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .note[data-layer="outside"][data-genre="ai"] { background: #c7eff5; }
+    .note[data-layer="outside"][data-genre="writing"] { background: #ffd5d0; }
+    .note[data-layer="outside"][data-genre="business"] { background: #d4f2df; }
+    .note[data-layer="outside"][data-genre="money"] { background: #fff0b8; }
+    .note[data-layer="outside"][data-genre="people"] { background: #dcd8ff; }
+    .note[data-layer="outside"][data-genre="learning"] { background: #ccefe7; }
+    .note[data-layer="outside"][data-genre="audio"] { background: #ffdcbc; }
+    .note[data-layer="outside"][data-genre="other"] { background: #edf8fa; }
+    .note.important[data-layer="outside"] { background: #ffd7d2; }
+
+    .noteTop {
+      position: relative;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .noteText {
+      position: relative;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.55;
+      font-weight: 750;
+      font-size: 15px;
+    }
+
+    .note.collapsed {
+      min-height: 72px;
+    }
+
+    .note.collapsed .noteText {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      white-space: normal;
+    }
+
+    .noteMeta {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      color: rgba(36,33,29,.64);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .badge {
+      border: 1px solid rgba(36, 33, 29, .16);
+      border-radius: 999px;
+      padding: 2px 8px;
+      background: rgba(255,255,255,.38);
+    }
+
+    .deadlineBadge {
+      display: none;
+    }
+
+    .deadlineBadge.visible {
+      display: inline-flex;
+    }
+
+    .deadlineBadge.overdue {
+      background: #d72f3f;
+      color: #fff;
+      border-color: rgba(215, 47, 63, .4);
+    }
+
+    .deadlineBadge.today {
+      background: #ff8b5f;
+      color: #fff;
+      border-color: rgba(255, 139, 95, .42);
+    }
+
+    .deadlineBadge.soon {
+      background: #fff0b8;
+      color: var(--ink);
+      border-color: rgba(190, 142, 20, .28);
+    }
+
+    .noteTools {
+      position: relative;
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .tiny {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,.34);
+      border: 1px solid rgba(36,33,29,.1);
+      font-weight: 900;
+    }
+
+    .importantBtn.active {
+      background: #d72f3f;
+      color: #fff;
+      border-color: rgba(215, 47, 63, .35);
+    }
+
+    .done .noteText {
+      text-decoration: line-through;
+      opacity: .55;
+    }
+
+    .empty {
+      min-height: 150px;
+      display: grid;
+      place-items: center;
+      color: rgba(36,33,29,.38);
+      font-weight: 800;
+      border: 1px dashed rgba(36,33,29,.18);
+      border-radius: 8px;
+      text-align: center;
+      padding: 20px;
+    }
+
+    dialog {
+      border: 0;
+      border-radius: 8px;
+      padding: 0;
+      width: min(680px, calc(100vw - 24px));
+      color: var(--ink);
+      background: var(--white);
+      box-shadow: 0 30px 80px rgba(30, 24, 18, .32);
+    }
+
+    dialog::backdrop {
+      background: rgba(16, 58, 68, .34);
+      backdrop-filter: blur(5px);
+    }
+
+    .modal {
+      padding: 20px;
+    }
+
+    .modalHead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal h3 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .reviewGrid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .reviewCard {
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.56);
+      padding: 12px;
+    }
+
+    .reviewCard strong {
+      display: block;
+      font-size: 28px;
+      margin-bottom: 2px;
+    }
+
+    .reviewList {
+      max-height: 42vh;
+      overflow: auto;
+      display: grid;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .reviewItem {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: rgba(255,255,255,.52);
+    }
+
+    .reviewText {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-weight: 750;
+      line-height: 1.45;
+    }
+
+    .reviewActions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: end;
+    }
+
+    .miniBtn {
+      min-height: 32px;
+      border-radius: 8px;
+      padding: 0 10px;
+      border: 1px solid rgba(36,33,29,.13);
+      background: #fffdf7;
+      font-weight: 800;
+    }
+
+    .miniBtn:disabled {
+      cursor: default;
+      color: rgba(36,33,29,.46);
+      background: rgba(255,255,255,.42);
+    }
+
+    .hidden { display: none !important; }
+
+    .editForm {
+      display: grid;
+      gap: 12px;
+    }
+
+    .editForm textarea {
+      min-height: 180px;
+    }
+
+    .fieldLabel {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .fieldLabel input {
+      min-height: 40px;
+      border: 1px solid rgba(36, 33, 29, .18);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--ink);
+      background: rgba(255,255,255,.72);
+      outline: none;
+    }
+
+    .modalActions {
+      display: flex;
+      justify-content: end;
+      gap: 8px;
+    }
+
+    @media (max-width: 920px) {
+      .topbar {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      h1 { white-space: normal; }
+
+      .board {
+        grid-template-columns: 1fr;
+      }
+
+      .lane { min-height: auto; }
+      .dropzone { min-height: 220px; }
+    }
+
+    @media (max-width: 560px) {
+      .inputDock {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .segmented, .actions {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      .modeBtn { flex: 1; }
+      .reviewGrid { grid-template-columns: 1fr; }
+      .reviewItem { grid-template-columns: 1fr; }
+      .reviewActions { justify-content: stretch; }
+      .miniBtn { flex: 1; }
+      .dropzone[data-layer="outside"] {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="topbar">
+        <h1>置きメモ</h1>
+        <form class="inputDock" id="quickForm">
+          <textarea id="quickInput" rows="2" placeholder="思いついたことをそのまま"></textarea>
+          <button class="primary" type="submit" aria-label="付箋を追加">＋</button>
+        </form>
+      </div>
+      <div class="toolbar">
+        <div class="segmented" role="group" aria-label="表示モード">
+          <button class="modeBtn" type="button" data-mode="board" aria-pressed="true">全部</button>
+          <button class="modeBtn" type="button" data-mode="today" aria-pressed="false">今日だけ</button>
+          <button class="modeBtn" type="button" data-mode="review" aria-pressed="false">夜の確認</button>
+        </div>
+        <div class="actions">
+          <input class="hidden" id="calendarFile" type="file" accept=".ics,text/calendar">
+          <button class="chip" type="button" id="importCalendarBtn">予定を取込</button>
+          <button class="chip" type="button" id="exportCalendarBtn">予定を書出</button>
+          <button class="chip" type="button" id="downloadHtmlBtn">HTML保存</button>
+          <button class="chip" type="button" id="clearCalendarNotesBtn">予定付箋を片付ける</button>
+          <button class="chip" type="button" id="seedBtn" aria-pressed="false">サンプル表示</button>
+          <button class="chip" type="button" id="clearDoneBtn">完了を片付ける</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="stats" aria-label="付箋の数">
+      <div class="stat">残っている付箋 <strong id="statOpen">0</strong></div>
+      <div class="stat">待ち案件 <strong id="statWaiting">0</strong></div>
+      <div class="stat">アイデア <strong id="statIdea">0</strong></div>
+      <div class="stat">予定 <strong id="statCalendar">0</strong></div>
+      <div class="stat">今日 <strong id="statToday">0</strong></div>
+    </section>
+
+    <main>
+      <section class="calendarShelf" aria-label="1週間の予定">
+        <div class="calendarShelfHead">
+          <h2>1週間の予定</h2>
+          <button class="chip" type="button" id="openCalendarBtn">一覧で見る</button>
+        </div>
+        <div class="calendarInlineList" id="calendarShelfList"><div class="empty">予定を取り込むと、ここに1週間分だけ表示されます</div></div>
+      </section>
+      <section class="board" id="board"><section class="lane">
+          <div class="laneHead">
+            <div class="laneTitle">
+              <span class="pin"></span>
+              <div>
+                <h2>今日</h2>
+                <div class="laneCount">今やる</div>
+              </div>
+            </div>
+            <span class="laneCount" data-count="">0件</span>
+          </div>
+          <div class="dropzone" data-layer="today"><div class="empty">ここに付箋を置く</div></div>
+        </section><section class="lane">
+          <div class="laneHead">
+            <div class="laneTitle">
+              <span class="pin"></span>
+              <div>
+                <h2>近日</h2>
+                <div class="laneCount">今週やる</div>
+              </div>
+            </div>
+            <span class="laneCount" data-count="">0件</span>
+          </div>
+          <div class="dropzone" data-layer="soon"><div class="empty">ここに付箋を置く</div></div>
+        </section><section class="lane">
+          <div class="laneHead">
+            <div class="laneTitle">
+              <span class="pin"></span>
+              <div>
+                <h2>脳の外</h2>
+                <div class="laneCount">いつか・保管</div>
+              </div>
+            </div>
+            <span class="laneCount" data-count="">0件</span>
+          </div>
+          <div class="dropzone" data-layer="outside"><div class="empty">ここに付箋を置く</div></div>
+        </section></section>
+    </main>
+  </div>
+
+  <dialog id="reviewDialog">
+    <div class="modal">
+      <div class="modalHead">
+        <h3>夜の確認</h3>
+        <button class="iconButton" type="button" id="closeReview" aria-label="閉じる">×</button>
+      </div>
+      <div class="reviewGrid">
+        <div class="reviewCard">残っている付箋<strong id="reviewOpen">0</strong></div>
+        <div class="reviewCard">待ち案件<strong id="reviewWaiting">0</strong></div>
+        <div class="reviewCard">アイデア<strong id="reviewIdea">0</strong></div>
+      </div>
+      <div class="reviewList" id="reviewList"><div class="empty">残っている付箋はありません</div></div>
+    </div>
+  </dialog>
+
+  <dialog id="calendarDialog">
+    <div class="modal">
+      <div class="modalHead">
+        <h3>1週間の予定</h3>
+        <button class="iconButton" type="button" id="closeCalendar" aria-label="閉じる">×</button>
+      </div>
+      <div class="reviewList" id="calendarList"></div>
+    </div>
+  </dialog>
+
+  <dialog id="editDialog">
+    <form class="modal editForm" id="editForm" method="dialog">
+      <div class="modalHead">
+        <h3>付箋を編集</h3>
+        <button class="iconButton" type="button" id="closeEdit" aria-label="閉じる">×</button>
+      </div>
+      <textarea id="editText" rows="8"></textarea>
+      <label class="fieldLabel">
+        締切
+        <input id="editDeadline" type="date">
+      </label>
+      <div class="modalActions">
+        <button class="miniBtn" type="button" id="cancelEdit">キャンセル</button>
+        <button class="miniBtn" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="noteTemplate">
+    <article class="note" draggable="true">
+      <div class="noteTop">
+        <div class="noteText"></div>
+        <div class="noteTools">
+          <button class="tiny doneBtn" type="button" aria-label="完了">✓</button>
+          <button class="tiny importantBtn" type="button" aria-label="重要">!</button>
+          <button class="tiny collapseBtn" type="button" aria-label="折りたたむ">⌄</button>
+          <button class="tiny editBtn" type="button" aria-label="編集">✎</button>
+          <button class="tiny promoteBtn" type="button" aria-label="行動にする">□</button>
+          <button class="tiny deleteBtn" type="button" aria-label="削除">×</button>
+        </div>
+      </div>
+      <div class="noteMeta">
+        <span class="badge kindBadge"></span>
+        <span class="badge layerBadge"></span>
+        <span class="badge deadlineBadge"></span>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    const layers = [
+      { id: "today", title: "今日", subtitle: "今やる" },
+      { id: "soon", title: "近日", subtitle: "今週やる" },
+      { id: "outside", title: "脳の外", subtitle: "いつか・保管" }
+    ];
+
+    const kindLabel = {
+      action: "行動",
+      waiting: "待ち",
+      idea: "アイデア"
+    };
+
+    const layerLabel = {
+      today: "今日",
+      soon: "近日",
+      outside: "脳の外"
+    };
+
+    const sampleNotes = [
+      "会社サイトの文章を見直す",
+      "ブログ記事メモ\n・導入を短くする\n・読者の困りごとから始める",
+      "週次レポートをまとめる",
+      "担当者に確認する",
+      "新サービスのアイデア",
+      "請求書を送付する",
+      "音声配信の話題メモ",
+      "採用支援サービス案\n・最初の面談を丁寧にする\n・入社後のフォローも含める"
+    ];
+
+    const sampleTextSet = new Set(sampleNotes);
+
+    const state = {
+      notes: loadNotes(),
+      calendarEvents: loadCalendarEvents(),
+      mode: "board",
+      draggedId: null,
+      editingId: null
+    };
+
+    const board = document.querySelector("#board");
+    const template = document.querySelector("#noteTemplate");
+    const quickForm = document.querySelector("#quickForm");
+    const quickInput = document.querySelector("#quickInput");
+    const reviewDialog = document.querySelector("#reviewDialog");
+    const calendarDialog = document.querySelector("#calendarDialog");
+    const editDialog = document.querySelector("#editDialog");
+    const editText = document.querySelector("#editText");
+    const editDeadline = document.querySelector("#editDeadline");
+
+    function loadNotes() {
+      const raw = localStorage.getItem("brainDeskNotes");
+      if (!raw) return [];
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.map(note => {
+          if (!note.sample && sampleTextSet.has(note.text)) {
+            return {
+              ...note,
+              sample: true,
+              sourceKey: note.sourceKey || sampleSourceKey(note.text)
+            };
+          }
+          return note;
+        });
+      } catch {
+        return [];
+      }
+    }
+
+    function saveNotes() {
+      localStorage.setItem("brainDeskNotes", JSON.stringify(state.notes));
+    }
+
+    function loadCalendarEvents() {
+      const raw = localStorage.getItem("brainDeskCalendarEvents");
+      if (!raw) return [];
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.map(event => ({
+          ...event,
+          start: new Date(event.start),
+          end: event.end ? new Date(event.end) : null
+        })).filter(event => event.start && !Number.isNaN(event.start.getTime()) && isWithinNextDays(event.start, 7));
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCalendarEvents() {
+      const payload = state.calendarEvents.map(event => ({
+        ...event,
+        start: event.start.toISOString(),
+        end: event.end ? event.end.toISOString() : null
+      }));
+      localStorage.setItem("brainDeskCalendarEvents", JSON.stringify(payload));
+    }
+
+    function classify(text) {
+      const normalized = text.toLowerCase();
+      const waitingWords = ["確認", "聞く", "相談", "返信待ち", "依頼", "連絡待ち", "さん", "クライアント", "デザイナー"];
+      const ideaWords = ["アイデア", "企画", "ネタ", "案", "構想", "いつか", "メモ", "保管", "使える", "支援"];
+      const actionWords = ["送付", "修正", "作成", "収録", "返信", "支払", "請求", "予約", "提出", "書く", "やる"];
+
+      if (waitingWords.some(word => normalized.includes(word))) return "waiting";
+      if (ideaWords.some(word => normalized.includes(word))) return "idea";
+      if (actionWords.some(word => normalized.includes(word))) return "action";
+      return text.includes("\n") || text.includes("・") ? "idea" : "action";
+    }
+
+    function classifyGenre(text) {
+      const normalized = text.toLowerCase();
+      const rules = [
+        ["ai", ["ai", "chatgpt", "gpt", "生成", "ppf", "プロンプト", "研修"]],
+        ["writing", ["note", "記事", "原稿", "ブログ", "執筆", "文章", "ネタ"]],
+        ["business", ["hp", "web", "企業", "採用", "サービス", "クライアント", "企画", "新サービス"]],
+        ["money", ["請求", "見積", "入金", "支払", "経費", "売上", "契約"]],
+        ["people", ["さん", "担当者", "デザイナー", "相談", "確認", "聞く"]],
+        ["learning", ["子ども", "教室", "講座", "教育", "学習", "ロボット"]],
+        ["audio", ["standfm", "stand.fm", "収録", "音声", "ラジオ"]]
+      ];
+      const match = rules.find(([, words]) => words.some(word => normalized.includes(word)));
+      return match ? match[0] : "other";
+    }
+
+    function defaultLayer(kind) {
+      if (kind === "action") return "soon";
+      if (kind === "waiting") return "soon";
+      return "outside";
+    }
+
+    function addNote(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      const kind = classify(trimmed);
+      state.notes.unshift(createNote(trimmed, { kind }));
+      saveNotes();
+      render();
+    }
+
+    function createNote(text, options = {}) {
+      const kind = options.kind || classify(text);
+      return {
+        id: makeId(),
+        text,
+        kind,
+        layer: options.layer || defaultLayer(kind),
+        done: false,
+        createdAt: Date.now(),
+        calendarAt: options.calendarAt || null,
+        calendarEnd: options.calendarEnd || null,
+        sourceKey: options.sourceKey || null,
+        important: Boolean(options.important),
+        deadline: options.deadline || "",
+        sample: Boolean(options.sample),
+        genre: options.genre || classifyGenre(text)
+      };
+    }
+
+    function sampleSourceKey(text) {
+      return "sample:" + sampleNotes.indexOf(text);
+    }
+
+    function hasSampleNotes() {
+      return state.notes.some(note => note.sample);
+    }
+
+    function toggleSampleNotes() {
+      if (hasSampleNotes()) {
+        state.notes = state.notes.filter(note => !note.sample);
+      } else {
+        sampleNotes.slice().reverse().forEach(text => {
+          const kind = classify(text);
+          state.notes.unshift(createNote(text, {
+            kind,
+            layer: defaultLayer(kind),
+            sample: true,
+            sourceKey: sampleSourceKey(text)
+          }));
+        });
+      }
+      saveNotes();
+      render();
+    }
+
+    function updateSampleButton() {
+      const button = document.querySelector("#seedBtn");
+      if (!button) return;
+      button.textContent = hasSampleNotes() ? "サンプル非表示" : "サンプル表示";
+      button.setAttribute("aria-pressed", String(hasSampleNotes()));
+    }
+
+    function makeId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return "note-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+    }
+
+    function visibleNotesForLayer(layerId) {
+      const active = state.notes.filter(note => note.layer === layerId && !note.archived);
+      if (state.mode === "today") {
+        return layerId === "today"
+          ? active.filter(note => !note.done).slice(0, 5)
+          : [];
+      }
+      return active;
+    }
+
+    function render() {
+      board.innerHTML = "";
+      layers.forEach(layer => {
+        if (state.mode === "today" && layer.id !== "today") return;
+
+        const lane = document.createElement("section");
+        lane.className = "lane";
+        lane.innerHTML = `
+          <div class="laneHead">
+            <div class="laneTitle">
+              <span class="pin"></span>
+              <div>
+                <h2>${layer.title}</h2>
+                <div class="laneCount">${layer.subtitle}</div>
+              </div>
+            </div>
+            <span class="laneCount" data-count></span>
+          </div>
+          <div class="dropzone" data-layer="${layer.id}"></div>
+        `;
+
+        const zone = lane.querySelector(".dropzone");
+        const notes = visibleNotesForLayer(layer.id);
+        lane.querySelector("[data-count]").textContent = `${notes.length}件`;
+
+        if (!notes.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty";
+          empty.textContent = state.mode === "today" ? "今日見る付箋はここだけ" : "ここに付箋を置く";
+          zone.append(empty);
+        } else {
+          notes.forEach(note => zone.append(renderNote(note)));
+        }
+
+        zone.addEventListener("dragover", event => {
+          event.preventDefault();
+          zone.classList.add("dragOver");
+        });
+        zone.addEventListener("dragleave", () => zone.classList.remove("dragOver"));
+        zone.addEventListener("drop", event => {
+          event.preventDefault();
+          zone.classList.remove("dragOver");
+          moveNote(state.draggedId, layer.id);
+        });
+
+        board.append(lane);
+      });
+
+      updateStats();
+      renderReview();
+      renderCalendarShelf();
+      updateSampleButton();
+    }
+
+    function renderNote(note) {
+      const node = template.content.firstElementChild.cloneNode(true);
+      node.dataset.id = note.id;
+      node.dataset.kind = note.kind;
+      node.dataset.layer = note.layer;
+      node.dataset.genre = note.genre || classifyGenre(note.text);
+      node.classList.toggle("done", note.done);
+      node.classList.toggle("collapsed", Boolean(note.collapsed));
+      node.classList.toggle("important", Boolean(note.important));
+      const deadlineState = getDeadlineState(note.deadline);
+      node.classList.toggle("deadline-overdue", deadlineState === "overdue");
+      node.classList.toggle("deadline-today", deadlineState === "today");
+      node.querySelector(".noteText").textContent = note.text;
+      node.querySelector(".kindBadge").textContent = kindLabel[note.kind];
+      node.querySelector(".layerBadge").textContent = note.calendarAt ? formatCalendarBadge(note.calendarAt) : layerLabel[note.layer];
+      const deadlineBadge = node.querySelector(".deadlineBadge");
+      deadlineBadge.textContent = formatDeadline(note.deadline);
+      deadlineBadge.classList.toggle("visible", Boolean(note.deadline));
+      deadlineBadge.classList.toggle("overdue", deadlineState === "overdue");
+      deadlineBadge.classList.toggle("today", deadlineState === "today");
+      deadlineBadge.classList.toggle("soon", deadlineState === "soon");
+      node.querySelector(".collapseBtn").textContent = note.collapsed ? "⌃" : "⌄";
+      node.querySelector(".collapseBtn").setAttribute("aria-label", note.collapsed ? "広げる" : "折りたたむ");
+      node.querySelector(".importantBtn").classList.toggle("active", Boolean(note.important));
+      node.querySelector(".importantBtn").setAttribute("aria-pressed", String(Boolean(note.important)));
+
+      node.addEventListener("dragstart", () => {
+        state.draggedId = note.id;
+      });
+      node.addEventListener("dragend", () => {
+        state.draggedId = null;
+      });
+
+      node.querySelector(".doneBtn").addEventListener("click", () => {
+        note.done = !note.done;
+        saveNotes();
+        render();
+      });
+
+      node.querySelector(".importantBtn").addEventListener("click", () => {
+        note.important = !note.important;
+        saveNotes();
+        render();
+      });
+
+      node.querySelector(".collapseBtn").addEventListener("click", () => {
+        note.collapsed = !note.collapsed;
+        saveNotes();
+        render();
+      });
+
+      node.querySelector(".editBtn").addEventListener("click", () => {
+        openEditDialog(note);
+      });
+
+      node.querySelector(".promoteBtn").addEventListener("click", () => {
+        note.kind = "action";
+        note.layer = "today";
+        note.done = false;
+        if (!note.text.trim().startsWith("□")) note.text = "□ " + note.text;
+        note.genre = classifyGenre(note.text);
+        saveNotes();
+        render();
+      });
+
+      node.querySelector(".deleteBtn").addEventListener("click", () => {
+        state.notes = state.notes.filter(item => item.id !== note.id);
+        saveNotes();
+        render();
+      });
+
+      node.addEventListener("dblclick", () => editNote(note));
+
+      return node;
+    }
+
+    function editNote(note) {
+      openEditDialog(note);
+    }
+
+    function openEditDialog(note) {
+      state.editingId = note.id;
+      editText.value = note.text;
+      editDeadline.value = note.deadline || "";
+      editDialog.showModal();
+      editText.focus();
+    }
+
+    function saveEditedNote() {
+      const note = state.notes.find(item => item.id === state.editingId);
+      if (!note) return;
+      const trimmed = editText.value.trim();
+      if (!trimmed) return;
+      note.text = trimmed;
+      note.kind = classify(trimmed);
+      note.genre = classifyGenre(trimmed);
+      note.deadline = editDeadline.value || "";
+      saveNotes();
+      render();
+      editDialog.close();
+      state.editingId = null;
+    }
+
+    function parseDeadline(value) {
+      if (!value) return null;
+      const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!match) return null;
+      return new Date(+match[1], +match[2] - 1, +match[3]);
+    }
+
+    function getDeadlineState(value) {
+      const date = parseDeadline(value);
+      if (!date) return "";
+      const diff = Math.round((date - startOfDay(new Date())) / 86400000);
+      if (diff < 0) return "overdue";
+      if (diff === 0) return "today";
+      if (diff <= 3) return "soon";
+      return "normal";
+    }
+
+    function formatDeadline(value) {
+      const date = parseDeadline(value);
+      if (!date) return "";
+      const diff = Math.round((date - startOfDay(new Date())) / 86400000);
+      const label = date.toLocaleDateString("ja-JP", { month: "numeric", day: "numeric", weekday: "short" });
+      if (diff < 0) return `期限切れ ${label}`;
+      if (diff === 0) return `今日締切 ${label}`;
+      if (diff <= 3) return `締切まで${diff}日 ${label}`;
+      return `締切 ${label}`;
+    }
+
+    function moveNote(id, layer) {
+      const note = state.notes.find(item => item.id === id);
+      if (!note) return;
+      note.layer = layer;
+      note.genre = classifyGenre(note.text);
+      saveNotes();
+      render();
+    }
+
+    function importCalendarFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.addEventListener("load", () => {
+        state.calendarEvents = mergeCalendarEvents(parseIcs(String(reader.result || "")))
+          .filter(event => isWithinNextDays(event.start, 7))
+          .sort((a, b) => a.start - b.start);
+        saveCalendarEvents();
+        renderCalendarShelf();
+        renderCalendarEvents();
+        calendarDialog.showModal();
+      });
+      reader.readAsText(file);
+    }
+
+    function mergeCalendarEvents(events) {
+      const byKey = new Map(state.calendarEvents.map(event => [calendarSourceKey(event), event]));
+      events.forEach(event => {
+        if (!event.start) return;
+        byKey.set(calendarSourceKey(event), event);
+      });
+      return Array.from(byKey.values());
+    }
+
+    function renderCalendarShelf() {
+      const list = document.querySelector("#calendarShelfList");
+      if (!list) return;
+      const existingKeys = new Set(state.notes.map(note => note.sourceKey).filter(Boolean));
+      const upcoming = state.calendarEvents
+        .filter(event => isWithinNextDays(event.start, 7))
+        .sort((a, b) => a.start - b.start);
+      list.innerHTML = "";
+
+      if (!upcoming.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "予定を取り込むと、ここに1週間分だけ表示されます";
+        list.append(empty);
+        return;
+      }
+
+      upcoming.forEach(event => {
+        const sourceKey = calendarSourceKey(event);
+        const alreadyAdded = existingKeys.has(sourceKey);
+        const card = document.createElement("article");
+        card.className = "calendarEvent";
+        card.innerHTML = `
+          <div class="calendarEventTitle"></div>
+          <div class="calendarEventMeta"></div>
+          <button class="miniBtn" type="button">${alreadyAdded ? "追加済み" : "付箋にする"}</button>
+        `;
+        card.querySelector(".calendarEventTitle").textContent = event.summary || "予定";
+        card.querySelector(".calendarEventMeta").textContent = formatCalendarLine(event.start, event.end);
+        const button = card.querySelector("button");
+        button.disabled = alreadyAdded;
+        button.addEventListener("click", () => addCalendarEventAsNote(event));
+        list.append(card);
+      });
+    }
+
+    function renderCalendarEvents() {
+      const list = document.querySelector("#calendarList");
+      const existingKeys = new Set(state.notes.map(note => note.sourceKey).filter(Boolean));
+      list.innerHTML = "";
+
+      if (!state.calendarEvents.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "今日から7日以内の予定はありません";
+        list.append(empty);
+        return;
+      }
+
+      state.calendarEvents.forEach(event => {
+        const sourceKey = calendarSourceKey(event);
+        const alreadyAdded = existingKeys.has(sourceKey);
+        const item = document.createElement("div");
+        item.className = "reviewItem";
+        item.innerHTML = `
+          <div>
+            <div class="reviewText"></div>
+            <div class="noteMeta">
+              <span class="badge">${formatCalendarLine(event.start, event.end)}</span>
+            </div>
+          </div>
+          <div class="reviewActions">
+            <button class="miniBtn" type="button">${alreadyAdded ? "追加済み" : "付箋にする"}</button>
+          </div>
+        `;
+        item.querySelector(".reviewText").textContent = event.summary || "予定";
+        const button = item.querySelector("button");
+        button.disabled = alreadyAdded;
+        button.addEventListener("click", () => addCalendarEventAsNote(event));
+        list.append(item);
+      });
+    }
+
+    function addCalendarEventAsNote(event) {
+      const sourceKey = calendarSourceKey(event);
+      if (state.notes.some(note => note.sourceKey === sourceKey)) return;
+      const timeText = formatCalendarLine(event.start, event.end);
+      const text = `□ ${event.summary || "予定"}\n${timeText}`;
+      state.notes.unshift(createNote(text, {
+        kind: "action",
+        layer: layerForDate(event.start),
+        calendarAt: event.start.toISOString(),
+        calendarEnd: event.end ? event.end.toISOString() : null,
+        sourceKey
+      }));
+      saveNotes();
+      render();
+      renderCalendarEvents();
+    }
+
+    function calendarSourceKey(event) {
+      return "ics:" + (event.uid || event.summary + event.start?.toISOString());
+    }
+
+    function isWithinNextDays(date, days) {
+      if (!date) return false;
+      const today = startOfDay(new Date());
+      const target = startOfDay(date);
+      const diff = Math.round((target - today) / 86400000);
+      return diff >= 0 && diff < days;
+    }
+
+    function clearCalendarNotes() {
+      const count = state.notes.filter(note => note.sourceKey && note.sourceKey.startsWith("ics:")).length;
+      if (!count) {
+        alert("片付ける予定付箋はありません");
+        return;
+      }
+      if (!confirm(`予定から作った付箋 ${count}件を片付けますか？`)) return;
+      state.notes = state.notes.filter(note => !(note.sourceKey && note.sourceKey.startsWith("ics:")));
+      saveNotes();
+      render();
+      renderCalendarEvents();
+    }
+
+    function parseIcs(text) {
+      const unfolded = text.replace(/\r?\n[ \t]/g, "");
+      const blocks = unfolded.match(/BEGIN:VEVENT[\s\S]*?END:VEVENT/g) || [];
+      return blocks.map(block => {
+        const lines = block.split(/\r?\n/);
+        const get = name => {
+          const line = lines.find(item => item.startsWith(name + ":") || item.startsWith(name + ";"));
+          if (!line) return "";
+          return decodeIcs(line.slice(line.indexOf(":") + 1));
+        };
+        return {
+          uid: get("UID"),
+          summary: get("SUMMARY"),
+          start: parseIcsDate(get("DTSTART")),
+          end: parseIcsDate(get("DTEND"))
+        };
+      }).filter(event => event.start);
+    }
+
+    function decodeIcs(value) {
+      return value
+        .replace(/\\n/g, "\n")
+        .replace(/\\,/g, ",")
+        .replace(/\\;/g, ";")
+        .replace(/\\\\/g, "\\")
+        .trim();
+    }
+
+    function parseIcsDate(value) {
+      if (!value) return null;
+      const compact = value.trim();
+      const match = compact.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?Z?)?$/);
+      if (!match) return null;
+      const [, y, m, d, hh = "00", mm = "00", ss = "00"] = match;
+      if (compact.endsWith("Z")) {
+        return new Date(Date.UTC(+y, +m - 1, +d, +hh, +mm, +ss));
+      }
+      return new Date(+y, +m - 1, +d, +hh, +mm, +ss);
+    }
+
+    function layerForDate(date) {
+      const today = startOfDay(new Date());
+      const target = startOfDay(date);
+      const diff = Math.round((target - today) / 86400000);
+      if (diff <= 0) return "today";
+      if (diff <= 7) return "soon";
+      return "outside";
+    }
+
+    function startOfDay(date) {
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
+    function formatCalendarBadge(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "予定";
+      return date.toLocaleDateString("ja-JP", { month: "numeric", day: "numeric", weekday: "short" });
+    }
+
+    function formatCalendarLine(startValue, endValue) {
+      const start = new Date(startValue);
+      const end = endValue ? new Date(endValue) : null;
+      const date = start.toLocaleDateString("ja-JP", { year: "numeric", month: "numeric", day: "numeric", weekday: "short" });
+      const startTime = start.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
+      if (!end || Number.isNaN(end.getTime())) return `${date} ${startTime}`;
+      const endTime = end.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
+      return `${date} ${startTime}-${endTime}`;
+    }
+
+    function exportActionNotes() {
+      const targets = state.notes.filter(note => !note.done && !note.archived && note.kind === "action");
+      if (!targets.length) {
+        alert("書き出す行動付箋がありません");
+        return;
+      }
+
+      const now = toIcsDate(new Date());
+      const events = targets.map(note => {
+        const start = note.calendarAt ? new Date(note.calendarAt) : new Date();
+        const end = note.calendarEnd ? new Date(note.calendarEnd) : new Date(start.getTime() + 30 * 60000);
+        const title = note.text.split("\n")[0].replace(/^□\s*/, "");
+        return [
+          "BEGIN:VEVENT",
+          `UID:${escapeIcs(note.id)}@brain-desk`,
+          `DTSTAMP:${now}`,
+          `DTSTART:${toIcsDate(start)}`,
+          `DTEND:${toIcsDate(end)}`,
+          `SUMMARY:${escapeIcs(title)}`,
+          "BEGIN:VALARM",
+          "TRIGGER:-PT15M",
+          "ACTION:DISPLAY",
+          `DESCRIPTION:${escapeIcs(title)}`,
+          "END:VALARM",
+          "END:VEVENT"
+        ].join("\r\n");
+      }).join("\r\n");
+
+      const content = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Brain Desk//Sticky Notes//JA",
+        "CALSCALE:GREGORIAN",
+        events,
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "brain-desk-calendar.ics";
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadHtmlFile() {
+      const html = "<!doctype html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const date = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+      link.href = url;
+      link.download = `置きメモ-${date}.html`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function toIcsDate(date) {
+      return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    }
+
+    function escapeIcs(value) {
+      return String(value)
+        .replace(/\\/g, "\\\\")
+        .replace(/\n/g, "\\n")
+        .replace(/,/g, "\\,")
+        .replace(/;/g, "\\;");
+    }
+
+    function updateStats() {
+      const open = state.notes.filter(note => !note.archived && !note.done);
+      document.querySelector("#statOpen").textContent = open.length;
+      document.querySelector("#statWaiting").textContent = open.filter(note => note.kind === "waiting").length;
+      document.querySelector("#statIdea").textContent = open.filter(note => note.kind === "idea").length;
+      document.querySelector("#statCalendar").textContent = open.filter(note => note.calendarAt).length;
+      document.querySelector("#statToday").textContent = open.filter(note => note.layer === "today").length;
+      document.querySelector("#reviewOpen").textContent = open.length;
+      document.querySelector("#reviewWaiting").textContent = open.filter(note => note.kind === "waiting").length;
+      document.querySelector("#reviewIdea").textContent = open.filter(note => note.kind === "idea").length;
+    }
+
+    function renderReview() {
+      const list = document.querySelector("#reviewList");
+      const open = state.notes.filter(note => !note.archived && !note.done);
+      list.innerHTML = "";
+
+      if (!open.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "残っている付箋はありません";
+        list.append(empty);
+        return;
+      }
+
+      open.forEach(note => {
+        const item = document.createElement("div");
+        item.className = "reviewItem";
+        item.innerHTML = `
+          <div>
+            <div class="reviewText"></div>
+            <div class="noteMeta">
+              <span class="badge">${kindLabel[note.kind]}</span>
+              <span class="badge">${note.calendarAt ? formatCalendarBadge(note.calendarAt) : layerLabel[note.layer]}</span>
+            </div>
+          </div>
+          <div class="reviewActions">
+            <button class="miniBtn" type="button" data-action="delete">削除</button>
+            <button class="miniBtn" type="button" data-action="hold">保留</button>
+            <button class="miniBtn" type="button" data-action="act">行動</button>
+          </div>
+        `;
+        item.querySelector(".reviewText").textContent = note.text;
+        item.querySelector('[data-action="delete"]').addEventListener("click", () => {
+          state.notes = state.notes.filter(itemNote => itemNote.id !== note.id);
+          saveNotes();
+          render();
+        });
+        item.querySelector('[data-action="hold"]').addEventListener("click", () => {
+          note.layer = "outside";
+          saveNotes();
+          render();
+        });
+        item.querySelector('[data-action="act"]').addEventListener("click", () => {
+          note.kind = "action";
+          note.layer = "today";
+          note.done = false;
+          saveNotes();
+          render();
+        });
+        list.append(item);
+      });
+    }
+
+    quickForm.addEventListener("submit", event => {
+      event.preventDefault();
+      addNote(quickInput.value);
+      quickInput.value = "";
+      quickInput.focus();
+    });
+
+    quickInput.addEventListener("keydown", event => {
+      if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+        quickForm.requestSubmit();
+      }
+    });
+
+    document.querySelectorAll(".modeBtn").forEach(button => {
+      button.addEventListener("click", () => {
+        state.mode = button.dataset.mode;
+        document.querySelectorAll(".modeBtn").forEach(item => {
+          item.setAttribute("aria-pressed", String(item === button));
+        });
+        render();
+        if (state.mode === "review") reviewDialog.showModal();
+      });
+    });
+
+    document.querySelector("#closeReview").addEventListener("click", () => {
+      reviewDialog.close();
+      setMode("board");
+    });
+
+    document.querySelector("#closeCalendar").addEventListener("click", () => {
+      calendarDialog.close();
+    });
+
+    document.querySelector("#openCalendarBtn").addEventListener("click", () => {
+      renderCalendarEvents();
+      calendarDialog.showModal();
+    });
+
+    document.querySelector("#closeEdit").addEventListener("click", () => {
+      editDialog.close();
+      state.editingId = null;
+      editDeadline.value = "";
+    });
+
+    document.querySelector("#cancelEdit").addEventListener("click", () => {
+      editDialog.close();
+      state.editingId = null;
+      editDeadline.value = "";
+    });
+
+    document.querySelector("#editForm").addEventListener("submit", event => {
+      event.preventDefault();
+      saveEditedNote();
+    });
+
+    reviewDialog.addEventListener("close", () => {
+      if (state.mode === "review") setMode("board");
+    });
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll(".modeBtn").forEach(item => {
+        item.setAttribute("aria-pressed", String(item.dataset.mode === mode));
+      });
+      render();
+    }
+
+    document.querySelector("#seedBtn").addEventListener("click", toggleSampleNotes);
+
+    document.querySelector("#importCalendarBtn").addEventListener("click", () => {
+      document.querySelector("#calendarFile").click();
+    });
+
+    document.querySelector("#calendarFile").addEventListener("change", event => {
+      importCalendarFile(event.target.files[0]);
+      event.target.value = "";
+    });
+
+    document.querySelector("#exportCalendarBtn").addEventListener("click", exportActionNotes);
+
+    document.querySelector("#downloadHtmlBtn").addEventListener("click", downloadHtmlFile);
+
+    document.querySelector("#clearCalendarNotesBtn").addEventListener("click", clearCalendarNotes);
+
+    document.querySelector("#clearDoneBtn").addEventListener("click", () => {
+      state.notes = state.notes.filter(note => !note.done);
+      saveNotes();
+      render();
+    });
+
+    render();
+  </script>
+
+
+</body></html>
